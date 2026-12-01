@@ -7,10 +7,9 @@ Minimal reproduction for MoonBit optional arguments bundle size issue in JSX-lik
 ```bash
 git clone https://github.com/mizchi/repro_jsx_dsl.git
 cd repro_jsx_dsl
-moon update && moon install
-moon build --target js
-pnpm install
-pnpm vite build
+moon update
+pnpm install --frozen-lockfile
+pnpm build
 ```
 
 ## Bundle Size Results

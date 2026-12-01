@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:moon": "moon build --target js",
-    "build": "moon build --target js && vite build",
-    "dev": "moon build --target js && vite",
+    "build:moon": "moon build --target js --release",
+    "build": "moon build --target js --release && vite build",
+    "dev": "moon build --target js --release && vite",
     "preview": "vite preview"
   },
   "devDependencies": {
