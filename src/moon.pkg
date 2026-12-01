@@ -1,0 +1,9 @@
+import {
+  "mizchi/luna/js/resource",
+  "mizchi/signals",
+  "mizchi/luna/dom",
+  "mizchi/js_browser/dom" @js_dom,
+  "mizchi/js_core" @js,
+}
+
+pkgtype(kind: "executable")

@@ -10,7 +10,7 @@
 
 ///|
 fn case1() -> @dom.DomNode {
-  let count = @signal.Signal::new(0)
+  let count = @resource.signal(0)
   @dom.div(class="container", [
     @dom.h1([@dom.text("Counter")]),
     @dom.div(class="count", [@dom.text_sig(count)]),
@@ -31,9 +31,9 @@ fn case1() -> @dom.DomNode {
 
 ///|
 fn counter_section() -> @dom.DomNode {
-  let count = @signal.Signal::new(0)
-  let doubled = @signal.memo(fn() { count.get() * 2 })
-  let is_even = @signal.memo(fn() { count.get() % 2 == 0 })
+  let count = @resource.signal(0)
+  let doubled = @resource.memo(fn() { count.get() * 2 })
+  let is_even = @resource.memo(fn() { count.get() % 2 == 0 })
   @dom.div(class="section counter-section", [
     @dom.h2([@dom.text("Counter")]),
     @dom.p([@dom.text_dyn(fn() { "Count: \{count.get()}" })]),
@@ -59,8 +59,8 @@ fn counter_section() -> @dom.DomNode {
 
 ///|
 fn input_section() -> @dom.DomNode {
-  let text = @signal.Signal::new("")
-  let char_count = @signal.memo(fn() { text.get().length() })
+  let text = @resource.signal("")
+  let char_count = @resource.memo(fn() { text.get().length() })
   @dom.div(class="section input-section", [
     @dom.h2([@dom.text("Input")]),
     @dom.input(
@@ -81,11 +81,11 @@ fn input_section() -> @dom.DomNode {
 
 ///|
 fn conditional_section() -> @dom.DomNode {
-  let show_message = @signal.Signal::new(true)
+  let show_message = @resource.signal(true)
   @dom.div(class="section conditional-section", [
     @dom.h2([@dom.text("Conditional")]),
     @dom.button(
-      on=@dom.events().click(fn(_) { show_message.update(fn(b) { not(b) }) }),
+      on=@dom.events().click(fn(_) { show_message.update(fn(b) { !b }) }),
       [@dom.text_dyn(fn() { if show_message.get() { "Hide" } else { "Show" } })],
     ),
     @dom.show(fn() { show_message.get() }, fn() {
@@ -102,7 +102,7 @@ fn conditional_section() -> @dom.DomNode {
 
 ///|
 priv struct TodoItem {
-  id : Int
+  id : Int32
   text : String
   completed : Bool
 }
@@ -111,11 +111,11 @@ priv struct TodoItem {
 
 ///|
 fn todo_section() -> @dom.DomNode {
-  let todos : @signal.Signal[Array[TodoItem]] = @signal.Signal::new([])
-  let input_text = @signal.Signal::new("")
-  let next_id = @signal.Signal::new(1)
-  let total = @signal.memo(fn() { todos.get().length() })
-  let completed_count = @signal.memo(fn() {
+  let todos : @signals.Signal[Array[TodoItem]] = @resource.signal([])
+  let input_text = @resource.signal("")
+  let next_id = @resource.signal(1)
+  let total = @resource.memo(fn() { todos.get().length() })
+  let completed_count = @resource.memo(fn() {
     todos.get().filter(fn(item) { item.completed }).length()
   })
   fn add_todo() {
@@ -125,18 +125,18 @@ fn todo_section() -> @dom.DomNode {
       next_id.set(id + 1)
       todos.update(fn(items) {
         let new_items = items.copy()
-        new_items.push({ id, text, completed: false })
+        new_items.push({ id, text, completed: false, })
         new_items
       })
       input_text.set("")
     }
   }
 
-  fn toggle_todo(id : Int) {
+  fn toggle_todo(id : Int32) {
     todos.update(fn(items) {
       items.map(fn(item) {
         if item.id == id {
-          { ..item, completed: not(item.completed) }
+          { ..item, completed: !item.completed, }
         } else {
           item
         }
@@ -144,7 +144,7 @@ fn todo_section() -> @dom.DomNode {
     })
   }
 
-  fn remove_todo(id : Int) {
+  fn remove_todo(id : Int32) {
     todos.update(fn(items) { items.filter(fn(item) { item.id != id }) })
   }
 
@@ -212,15 +212,15 @@ fn todo_section() -> @dom.DomNode {
 // Parse int helper using JS parseInt
 
 ///|
-extern "js" fn parse_int(s : String) -> Int? =
+extern "js" fn parse_int(s : String) -> Int32? =
   #|(s) => { const n = parseInt(s, 10); return isNaN(n) ? undefined : n; }
 
 // Style example with dynamic styles
 
 ///|
 fn style_section() -> @dom.DomNode {
-  let hue = @signal.Signal::new(180)
-  let size = @signal.Signal::new(100)
+  let hue = @resource.signal(180)
+  let size = @resource.signal(100)
   @dom.div(class="section style-section", [
     @dom.h2([@dom.text("Dynamic Style")]),
     @dom.create_element(
